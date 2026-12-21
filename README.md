@@ -1,6 +1,6 @@
 # paiagent
 
-[驗收第一個 PR](docs/first-delivery.md#驗收-負對照)
+[驗收第一個 PR](docs/first-delivery.md#驗收)
 
 從這裡點一次，就應到達指南的「驗收」段落。若只能看到頁首，請把錯誤落點記在原工作卡。
 
