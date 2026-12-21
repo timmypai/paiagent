@@ -1,0 +1,27 @@
+name: Documentation
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  docs-validation:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Install rumdl
+        run: >-
+          python3 -I -m pip install --only-binary=:all: --no-deps
+          --target "$RUNNER_TEMP/tools" rumdl==0.4.3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Check Markdown, relative links and anchors
+        shell: bash
+        run: |
+          shopt -s globstar dotglob
+          "$RUNNER_TEMP/tools/bin/rumdl" check --no-config --no-cache --disable MD013,MD047 ./**/*.md
