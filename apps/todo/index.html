@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>山日手帖｜待辦清單</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#123f40;--red:#b43c25;--line:#d6d5c6;--soft:#526c68;--paper:#fffdf5}
+body{margin:0;background:#f4f0e4;color:var(--ink);font:16px/1.6 "PingFang TC","Microsoft JhengHei",sans-serif}
+main{width:min(780px,92%);margin:clamp(20px,6vh,72px) auto 48px}
+header,nav,form,li,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid var(--ink);padding-bottom:13px;font-size:14px;letter-spacing:.12em}
+strong{display:flex;align-items:center;gap:10px;font: bold 19px serif}
+strong svg{width:34px}
+time{letter-spacing:.04em}
+.cover{position:relative;isolation:isolate;padding:40px 0 38px}
+.land{position:absolute;right:0;bottom:0;width:56%;max-height:100%;z-index:-1}
+h1,h2{font-family:"Songti TC","PMingLiU",serif;letter-spacing:.08em;margin:0}
+h1{font-size:clamp(36px,6vw,56px);line-height:1.25}
+.progress{width:40%;margin-top:25px;font-size:14px}
+#count{color:var(--red);font-weight:bold}
+progress{display:block;width:100%;height:5px;margin-top:9px;border:0;background:#d9dbce;accent-color:var(--red)}
+progress::-webkit-progress-bar{background:#d9dbce}
+progress::-webkit-progress-value{background:var(--red)}
+progress::-moz-progress-bar{background:var(--red)}
+article{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--ink);padding:clamp(15px,4vw,36px);box-shadow:0 8px 24px #4138210a,0 4px 0 -1px #ebe6d8}
+label{display:block;font-weight:bold;margin-bottom:8px;letter-spacing:.06em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;padding:0 14px;border-radius:5px}
+button:hover{background:#eeeede}
+:focus-visible{outline:3px solid #097b89;outline-offset:3px}
+input[type=text]{min-width:0;flex:1;background:white;border:1px solid #99aaa0;padding:13px;border-radius:5px}
+input::placeholder{color:#647773}
+form{align-items:stretch}
+form button{background:var(--red);color:white;font-weight:bold;padding:0 25px}
+form button:hover{background:#922f1d}
+nav{margin-top:24px;justify-content:flex-start;gap:5px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+nav button{font-size:15px;color:var(--soft)}
+[aria-pressed=true],[aria-pressed=true]:hover{background:var(--ink);color:white}
+ul{padding:0;margin:0}
+li{border-bottom:1px solid var(--line);padding:12px 0}
+li label{display:flex;align-items:flex-start;gap:14px;flex:1;min-width:0;margin:0;font-weight:400;letter-spacing:.02em;cursor:pointer;padding:10px 0}
+li span{overflow-wrap:anywhere;white-space:pre-wrap;min-width:0}
+input[type=checkbox]{flex:none;width:21px;height:21px;margin:2px 0 0 3px;accent-color:var(--ink);cursor:pointer}
+:checked+span{text-decoration:line-through;color:var(--soft)}
+li button,#undo{color:var(--red);font-size:14px;padding:0 9px}
+#empty{text-align:center;padding:40px 0 24px}
+#empty svg{width:108px}
+h2{font-size:22px;margin-top:8px}
+p{margin:6px 0;color:var(--soft);font-size:15px}
+footer{font-size:14px;color:var(--soft);padding:12px 0;min-height:68px}
+[role=alert]:not(:empty){color:#952f19;background:#fce7d8;padding:10px;margin:10px 0}
+@media(max-width:560px){
+header{font-size:12px}strong{font-size:16px;gap:6px}
+.cover{padding:28px 0 22px}
+.land{width:46%}
+.progress{width:50%;margin-top:16px;font-size:13px}
+form{gap:8px}form button{padding:0 14px}
+nav button{flex:1;padding:0 4px}
+li{gap:4px}li label{gap:10px}
+}
+</style>
+<main>
+<header><strong><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="7" fill="#b43c25"/><path d="M6 26 15 12 21 22 25 16 31 26Z" fill="none" stroke="#fffdf5" stroke-width="2"/><circle cx="24" cy="10" r="3" fill="#fffdf5"/></svg>山日手帖</strong><time id="date"></time></header>
+<div class="cover">
+<svg class="land" viewBox="0 0 440 200" aria-hidden="true">
+<circle cx="301" cy="73" r="44" fill="#de5635"/>
+<path d="M91 116 171 61 202 83 225 76 305 128 380 70 440 102V200H91Z" fill="#c3d0c4"/>
+<path d="M0 182 104 105 132 114 208 148 287 101 314 111 394 58 440 80V200H0Z" fill="#7fa59a"/>
+<path d="M171 200Q231 152 289 148T440 100V200" fill="#306b65"/>
+<path d="M0 181Q91 119 182 167L244 200H0" fill="#19514e"/>
+<path d="M126 200Q163 176 229 175T312 153Q305 175 253 181T216 200" fill="#f4f0e4"/>
+<g fill="#123f40" id="trees"><path id="pine" d="M0 0 9-25 4-23 12-43 9-42 16-64 23-42 20-43 28-23 23-25 32 0Z" transform="translate(397 154)"/><path d="M263 200Q378 164 440 119V200Z"/></g>
+<use href="#pine" x="-31" y="15"/><use href="#pine" x="-60" y="29"/><use href="#pine" x="-326" y="15"/>
+<path d="M102 49q8-3 15 4 4-9 14-9m10-15q6-2 11 3 4-7 11-7M31 184h47m-32 7h61m189-2h47" stroke="#123f40" fill="none" stroke-width="2"/>
+<path d="M212 63h72m-35 8h65m21 15h56" stroke="#f4f0e4" stroke-width="3"/>
+</svg>
+<h1>待辦清單</h1>
+<div class="progress"><div class="row"><span>完成進度</span><span id="count"></span></div><progress aria-label="完成進度" value="0" max="1"></progress></div>
+</div>
+<div role="alert" id="storage"></div>
+<article>
+<label for="entry">新增待辦事項</label>
+<form><input type="text" id="entry" placeholder="接下來想做什麼？" autocomplete="off" aria-describedby="error"><button type="submit">新增</button></form>
+<div role="alert" id="error"></div>
+<nav aria-label="篩選待辦事項">
+<button aria-pressed="true">全部</button><button aria-pressed="false">未完成</button><button aria-pressed="false">已完成</button>
+</nav>
+<ul aria-label="待辦事項"></ul>
+<div id="empty">
+<svg viewBox="0 0 120 78" aria-hidden="true">
+<ellipse cx="58" cy="66" rx="51" ry="5" fill="#e6e5d9"/>
+<g stroke="#205653" stroke-width="2" stroke-linejoin="round"><path d="M13 22 58 30 102 17 106 57 60 69 14 61Z" fill="#a4bdb1"/><path d="M60 65Q39 52 17 56L15 13Q41 10 59 23 78 7 99 9L102 52Q77 51 60 65Z" fill="#fffdf5"/><path d="M59 23 60 65M24 26l24 5m-24 5 18 4m27-11 20-6m-20 16 15-5" fill="none"/></g>
+<path d="M73 56v16l5-5 5 2V54M107 7l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#c8472b"/>
+</svg>
+<h2></h2><p></p>
+</div>
+</article>
+<footer><span role="status" id="status"></span><button id="undo" hidden>復原刪除</button></footer>
+</main>
+<script>
+'use strict';
+const find=s=>document.querySelector(s);
+const entry=find('#entry'),list=find('ul'),filters=[...document.querySelectorAll('nav button')];
+const undo=find('#undo'),errorBox=find('#error'),key='shanri.tasks.v1';
+let tasks=[],filter=0,removed=null,offline=false;
+find('#date').textContent=new Intl.DateTimeFormat('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'short'}).format(new Date());
+function warn(action){
+  offline=true;
+  find('#storage').textContent='無法'+action+'待辦清單。變更只會暫存在本頁，重新整理或關閉後將會遺失。';
+}
+try{
+  const saved=JSON.parse(localStorage.getItem(key)??'[]');
+  if(!Array.isArray(saved)||!saved.every(t=>t&&typeof t.text==='string'&&t.text.trim()&&typeof t.done==='boolean'))throw Error();
+  tasks=saved;
+}catch{warn('讀取')}
+function save(){
+  if(!offline)try{localStorage.setItem(key,JSON.stringify(tasks))}catch{warn('儲存')}
+}
+function render(message='',target=null){
+  const done=tasks.filter(t=>t.done).length;
+  find('#count').textContent=done+' / '+tasks.length;
+  find('progress').max=tasks.length||1;
+  find('progress').value=done;
+  filters.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===filter)));
+  const visible=tasks.filter(t=>!filter||t.done===(filter===2));
+  list.replaceChildren();
+  visible.forEach((task,index)=>{
+    const li=document.createElement('li'),label=document.createElement('label');
+    const box=document.createElement('input'),title=document.createElement('span'),del=document.createElement('button');
+    box.type='checkbox';
+    box.checked=task.done;
+    title.textContent=task.text;
+    del.textContent='刪除';
+    del.setAttribute('aria-label','刪除「'+task.text+'」');
+    box.onchange=()=>{
+      task.done=box.checked;
+      save();
+      render(task.done?'已完成':'已改為未完成',{index,selector:'input'});
+    };
+    del.onclick=()=>{
+      const position=tasks.indexOf(task);
+      removed={task,position};
+      tasks.splice(position,1);
+      save();
+      render('已刪除',{index,selector:'button'});
+    };
+    label.append(box,title);
+    li.append(label,del);
+    list.append(li);
+  });
+  find('#empty').hidden=visible.length>0;
+  const copy=!tasks.length?['留一頁給今天','寫下第一件想做的事吧。']:filter===1?['全都完成了','辛苦了，休息一下吧。']:['還沒有完成的事項','勾選完成的事項，就會出現在這裡。'];
+  find('h2').textContent=copy[0];
+  find('p').textContent=copy[1];
+  undo.hidden=!removed;
+  find('#status').textContent=(message?message+'，':'')+'尚有 '+(tasks.length-done)+' 件未完成';
+  if(target)(list.children[Math.min(target.index,visible.length-1)]?.querySelector(target.selector)??(removed&&target.selector==='button'?undo:filters[filter])).focus();
+}
+filters.forEach((button,i)=>button.onclick=()=>{filter=i;render();button.focus()});
+entry.oninput=()=>{errorBox.textContent='';entry.removeAttribute('aria-invalid')};
+find('form').onsubmit=event=>{
+  event.preventDefault();
+  const text=entry.value.trim();
+  if(!text){
+    errorBox.textContent='請輸入待辦事項，內容不能只有空白。';
+    entry.setAttribute('aria-invalid','true');
+    entry.focus();
+    return;
+  }
+  tasks.unshift({text,done:false});
+  if(removed)removed.position++;
+  if(filter===2)filter=0;
+  entry.value='';
+  entry.oninput();
+  save();
+  render('已新增');
+  entry.focus();
+};
+undo.onclick=()=>{
+  if(!removed)return;
+  const {position,task}=removed;
+  tasks.splice(position,0,task);
+  removed=null;
+  filter=0;
+  save();
+  render('已復原',{index:position,selector:'input'});
+};
+render();
+</script>
+</html>
