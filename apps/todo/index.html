@@ -29,7 +29,9 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;min-height:44px;padding:0 14px;border-radius:5px}
 button:hover{background:#eeeede}
 :focus-visible{outline:3px solid #097b89;outline-offset:3px}
-input[type=text]{min-width:0;flex:1;background:white;border:1px solid #99aaa0;padding:13px;border-radius:5px}
+input[type=text],input[type=search]{min-width:0;flex:1;background:white;border:1px solid #99aaa0;padding:13px;border-radius:5px}
+.search{margin-top:16px}
+.search button{flex:none}
 input::placeholder{color:#647773}
 form{align-items:stretch}
 form button{background:var(--red);color:white;font-weight:bold;padding:0 25px}
@@ -86,6 +88,10 @@ li{gap:4px}li label{gap:10px}
 <nav aria-label="篩選待辦事項">
 <button aria-pressed="true">全部</button><button aria-pressed="false">未完成</button><button aria-pressed="false">已完成</button>
 </nav>
+<div class="row search" role="search">
+<input type="search" id="search" aria-label="搜尋待辦事項" placeholder="搜尋待辦事項" autocomplete="off">
+<button type="button" id="clear">清除搜尋</button>
+</div>
 <ul aria-label="待辦事項"></ul>
 <div id="empty">
 <svg viewBox="0 0 120 78" aria-hidden="true">
@@ -101,6 +107,7 @@ li{gap:4px}li label{gap:10px}
 <script>
 'use strict';
 const find=s=>document.querySelector(s);
+const searchBox=find('#search');
 const entry=find('#entry'),list=find('ul'),filters=[...document.querySelectorAll('nav button')];
 const undo=find('#undo'),errorBox=find('#error'),key='shanri.tasks.v1';
 let tasks=[],filter=0,removed=null,offline=false;
@@ -123,7 +130,9 @@ function render(message='',target=null){
   find('progress').max=tasks.length||1;
   find('progress').value=done;
   filters.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===filter)));
-  const visible=tasks.filter(t=>!filter||t.done===(filter===2));
+  const query=searchBox.value.trim().toLowerCase();
+  const visible=tasks.filter(t=>(!filter||t.done===(filter===2))&&
+    (!query||t.text.toLowerCase().includes(query)));
   list.replaceChildren();
   visible.forEach((task,index)=>{
     const li=document.createElement('li'),label=document.createElement('label');
@@ -150,13 +159,17 @@ function render(message='',target=null){
     list.append(li);
   });
   find('#empty').hidden=visible.length>0;
-  const copy=!tasks.length?['留一頁給今天','寫下第一件想做的事吧。']:filter===1?['全都完成了','辛苦了，休息一下吧。']:['還沒有完成的事項','勾選完成的事項，就會出現在這裡。'];
+  const copy=query?['沒有符合的待辦事項','試試其他關鍵字，或切換篩選條件。']:
+    !tasks.length?['留一頁給今天','寫下第一件想做的事吧。']:filter===1?['全都完成了','辛苦了，休息一下吧。']:['還沒有完成的事項','勾選完成的事項，就會出現在這裡。'];
   find('h2').textContent=copy[0];
   find('p').textContent=copy[1];
   undo.hidden=!removed;
-  find('#status').textContent=(message?message+'，':'')+'尚有 '+(tasks.length-done)+' 件未完成';
+  find('#status').textContent=(message?message+'，':'')+(query?'找到 '+visible.length+' 件，':'')+'尚有 '+(tasks.length-done)+' 件未完成';
+  if(target?.task)target.index=visible.indexOf(target.task);
   if(target)(list.children[Math.min(target.index,visible.length-1)]?.querySelector(target.selector)??(removed&&target.selector==='button'?undo:filters[filter])).focus();
 }
+searchBox.oninput=()=>render();
+find('#clear').onclick=()=>{searchBox.value='';render();searchBox.focus()};
 filters.forEach((button,i)=>button.onclick=()=>{filter=i;render();button.focus()});
 entry.oninput=()=>{errorBox.textContent='';entry.removeAttribute('aria-invalid')};
 find('form').onsubmit=event=>{
@@ -184,7 +197,7 @@ undo.onclick=()=>{
   removed=null;
   filter=0;
   save();
-  render('已復原',{index:position,selector:'input'});
+  render('已復原',{task,selector:'input'});
 };
 render();
 </script>
