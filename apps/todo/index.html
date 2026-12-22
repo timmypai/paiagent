@@ -124,15 +124,16 @@ try{
 function save(){
   if(!offline)try{localStorage.setItem(key,JSON.stringify(tasks))}catch{warn('儲存')}
 }
+const searchQuery=()=>searchBox.value.trim().toLowerCase();
+const matchesSearch=(text,query)=>!query||text.toLowerCase().includes(query);
 function render(message='',target=null){
   const done=tasks.filter(t=>t.done).length;
   find('#count').textContent=done+' / '+tasks.length;
   find('progress').max=tasks.length||1;
   find('progress').value=done;
   filters.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===filter)));
-  const query=searchBox.value.trim().toLowerCase();
-  const visible=tasks.filter(t=>(!filter||t.done===(filter===2))&&
-    (!query||t.text.toLowerCase().includes(query)));
+  const query=searchQuery();
+  const visible=tasks.filter(t=>(!filter||t.done===(filter===2))&&matchesSearch(t.text,query));
   list.replaceChildren();
   visible.forEach((task,index)=>{
     const li=document.createElement('li'),label=document.createElement('label');
@@ -187,7 +188,7 @@ find('form').onsubmit=event=>{
   entry.value='';
   entry.oninput();
   save();
-  render('已新增');
+  render(matchesSearch(text,searchQuery())?'已新增':'已新增，但目前的搜尋條件隱藏了這筆待辦。按「清除搜尋」即可查看');
   entry.focus();
 };
 undo.onclick=()=>{
