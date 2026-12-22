@@ -46,6 +46,12 @@ li span{overflow-wrap:anywhere;white-space:pre-wrap;min-width:0}
 input[type=checkbox]{flex:none;width:21px;height:21px;margin:2px 0 0 3px;accent-color:var(--ink);cursor:pointer}
 :checked+span{text-decoration:line-through;color:var(--soft)}
 li button,#undo{color:var(--red);font-size:14px;padding:0 9px}
+li .edit,li button[type=button]{color:var(--ink)}
+li form{width:100%;flex-wrap:wrap;justify-content:flex-end}
+li form button{background:none}
+li form button:hover{background:#eeeede}
+li form button[type=submit]{background:var(--ink);color:white}
+li [role=alert]:not(:empty){width:100%;margin:0}
 #empty{text-align:center;padding:40px 0 24px}
 #empty svg{width:108px}
 h2{font-size:22px;margin-top:8px}
@@ -60,6 +66,7 @@ header{font-size:12px}strong{font-size:16px;gap:6px}
 form{gap:8px}form button{padding:0 14px}
 nav button{flex:1;padding:0 4px}
 li{gap:4px}li label{gap:10px}
+li input[type=text]{flex-basis:100%}
 }
 </style>
 <main>
@@ -93,6 +100,13 @@ li{gap:4px}li label{gap:10px}
 <button type="button" id="clear">清除搜尋</button>
 </div>
 <ul aria-label="待辦事項"></ul>
+<template id="editor">
+<form>
+<input type="text" aria-label="編輯待辦事項" autocomplete="off">
+<button type="submit">儲存</button><button type="button">取消</button>
+<div role="alert"></div>
+</form>
+</template>
 <div id="empty">
 <svg viewBox="0 0 120 78" aria-hidden="true">
 <ellipse cx="58" cy="66" rx="51" ry="5" fill="#e6e5d9"/>
@@ -126,6 +140,37 @@ function save(){
 }
 const searchQuery=()=>searchBox.value.trim().toLowerCase();
 const matchesSearch=(text,query)=>!query||text.toLowerCase().includes(query);
+function editTask(li,task,index){
+  const form=find('#editor').content.firstElementChild.cloneNode(true);
+  const input=form.querySelector('input'),alertBox=form.querySelector('[role=alert]');
+  const original=[...li.children];
+  function cancel(){
+    li.replaceChildren(...original);
+    li.querySelector('.edit').focus();
+  }
+  input.value=task.text;
+  input.oninput=()=>{alertBox.textContent='';input.removeAttribute('aria-invalid')};
+  form.querySelector('[type=button]').onclick=cancel;
+  form.onkeydown=event=>{
+    if(event.key==='Escape'&&!event.isComposing){event.preventDefault();cancel()}
+  };
+  form.onsubmit=event=>{
+    event.preventDefault();
+    const text=input.value.trim();
+    if(!text){
+      alertBox.textContent='請輸入待辦事項，內容不能只有空白。';
+      input.setAttribute('aria-invalid','true');
+      input.focus();
+      return;
+    }
+    task.text=text;
+    save();
+    render(matchesSearch(text,searchQuery())?'已修改':'已修改，按「清除搜尋」即可查看',{index,selector:'.edit'});
+  };
+  li.replaceChildren(form);
+  input.focus();
+  input.select();
+}
 function render(message='',target=null){
   const done=tasks.filter(t=>t.done).length;
   find('#count').textContent=done+' / '+tasks.length;
@@ -141,6 +186,11 @@ function render(message='',target=null){
     box.type='checkbox';
     box.checked=task.done;
     title.textContent=task.text;
+    const edit=document.createElement('button');
+    edit.className='edit';
+    edit.textContent='編輯';
+    edit.setAttribute('aria-label','編輯「'+task.text+'」');
+    edit.onclick=()=>editTask(li,task,index);
     del.textContent='刪除';
     del.setAttribute('aria-label','刪除「'+task.text+'」');
     box.onchange=()=>{
@@ -153,10 +203,10 @@ function render(message='',target=null){
       removed={task,position};
       tasks.splice(position,1);
       save();
-      render('已刪除',{index,selector:'button'});
+      render('已刪除',{index,selector:'button:last-child'});
     };
     label.append(box,title);
-    li.append(label,del);
+    li.append(label,edit,del);
     list.append(li);
   });
   find('#empty').hidden=visible.length>0;
@@ -167,7 +217,7 @@ function render(message='',target=null){
   undo.hidden=!removed;
   find('#status').textContent=(message?message+'，':'')+(query?'找到 '+visible.length+' 件，':'')+'尚有 '+(tasks.length-done)+' 件未完成';
   if(target?.task)target.index=visible.indexOf(target.task);
-  if(target)(list.children[Math.min(target.index,visible.length-1)]?.querySelector(target.selector)??(removed&&target.selector==='button'?undo:filters[filter])).focus();
+  if(target)(list.children[Math.min(target.index,visible.length-1)]?.querySelector(target.selector)??(removed&&target.selector==='button:last-child'?undo:filters[filter])).focus();
 }
 searchBox.oninput=()=>render();
 find('#clear').onclick=()=>{searchBox.value='';render();searchBox.focus()};
