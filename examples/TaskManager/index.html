@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拾光｜我的任務</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+<main>
+<header><div><strong>◒　拾光</strong><h1>我的任務</h1></div><button id="add" class="primary">＋ 新增任務</button></header>
+<form id="filters">
+<label>搜尋<input id="query" type="search" placeholder="標題、分類或標籤"></label>
+<label>狀態<select id="state"><option value="">全部</option><option value="false">待辦</option><option value="true">已完成</option></select></label>
+<label>分類<select id="group"></select></label><label>標籤<select id="tag"></select></label>
+<label>優先順序<select id="rank"><option value="">全部</option><option>高</option><option>中</option><option>低</option></select></label>
+<label>到期<select id="due"><option value="">全部</option><option>逾期</option><option>今天</option><option>未來</option><option>無日期</option></select></label>
+<footer><button type="button" id="undated">只看未完成且無日期</button>
+<button type="reset">清除篩選</button></footer></form>
+<p role="status" id="status">讀取中…</p><section id="list"></section>
+<dialog><form id="editor">
+<h2></h2><label>標題<input required name="title" autofocus placeholder="想完成什麼？"></label>
+<label>分類<input name="category" placeholder="例如：生活"></label>
+<label>標籤<input name="tags" placeholder="用逗號分隔"></label>
+<label>優先順序<select name="priority"><option>中</option><option>高</option><option>低</option></select></label>
+<label>到期日<input name="due_date" type="date" max="9999-12-31"></label>
+<p role="alert"></p><footer><button type="button" id="cancel">取消</button><button class="primary">儲存</button></footer>
+</form></dialog></main></html>
