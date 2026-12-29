@@ -1,0 +1,133 @@
+const {chromium} = require('playwright')
+const assert = require('node:assert/strict')
+const {spawn} = require('node:child_process')
+const {once} = require('node:events')
+const fs = require('node:fs')
+
+async function journey(browser,width) {
+  const dir = fs.mkdtempSync('./check-')
+  const page = await browser.newPage({viewport:{width,height:820},isMobile:width<600,hasTouch:width<600})
+  page.setDefaultTimeout(4000)
+  let server, url
+  const click = name => page.getByRole('button',{name,exact:true}).click()
+  const see = text => page.getByText(text,{exact:true}).first().waitFor()
+  const shot = stage => page.screenshot({path:`evidence/${width}-${stage}.png`,fullPage:true})
+  async function start() {
+    server = spawn('python3',['app.py','--db',dir+'/db','--port',url ? new URL(url).port : '0'])
+    const [chunk] = await Promise.race([once(server.stdout,'data'),once(server,'exit')])
+    url = chunk.toString().trim()
+    assert.match(url,/^http:\/\/127\.0\.0\.1:\d+$/)
+    await page.goto(url)
+    console.log(width,url,await page.title())
+  }
+  async function stop() {
+    if (server && server.exitCode === null && !server.signalCode) {
+      const exited = once(server,'exit')
+      server.kill()
+      await exited
+    }
+  }
+  try {
+    await start()
+    await see('尚無任務，新增第一件吧！')
+    assert.deepEqual(await (await page.request.get(url+'/tasks')).json(),[])
+    await click('＋ 新增任務')
+    await page.fill('[name=title]','   ')
+    await click('儲存')
+    await page.locator('[role=alert]').getByText(/請確認/).or(page.locator('[role=alert]:not(:empty)')).first().waitFor()
+    await page.fill('[name=title]','香草')
+    await page.fill('[name=category]','花園')
+    await page.fill('[name=tags]','種子，盆栽')
+    await page.selectOption('[name=priority]','高')
+    await page.fill('[name=due_date]','2028-02-29')
+    await shot('draft')
+    await click('儲存')
+    await see('香草')
+    await click('編輯')
+    await page.fill('[name=title]','買香草')
+    await click('儲存')
+    await see('買香草')
+    await click('完成')
+    await see('復原')
+    await stop()
+    await start()
+    await see('復原')
+    await see('高優先 · 花園 · #種子 · #盆栽 · 2028-02-29')
+    await click('復原')
+    await see('完成')
+    await click('＋ 新增任務')
+    await page.fill('[name=title]','買花')
+    await click('儲存')
+    await see('買花')
+    await page.fill('#query','買')
+    for (const [selector,value] of Object.entries({'#state':'false','#group':'花園','#tag':'種子','#rank':'高'})) await page.selectOption(selector,value)
+    await see('顯示 1 / 2 件')
+    await see('買香草')
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await shot('match')
+    await page.selectOption('#rank','低')
+    await see('沒有符合的任務，試試清除篩選。')
+    await click('清除篩選')
+    await see('顯示 2 / 2 件')
+    page.once('dialog',d=>d.accept())
+    await page.locator('article').filter({hasText:'買花'}).getByText('刪除').click()
+    await see('顯示 1 / 1 件')
+    const rows = await (await page.request.get(url+'/tasks')).json()
+    assert.deepEqual(rows.map(t=>[t.title,t.done]),[['買香草',false]])
+    console.log(width,rows)
+
+    const shortcut = page.getByRole('button',{name:'只看未完成且無日期',exact:true})
+    assert(await shortcut.isVisible(),'缺少「只看未完成且無日期」快捷按鈕')
+    for (const title of ['買土','買盆','整理']) {
+      await click('＋ 新增任務')
+      await page.fill('[name=title]',title)
+      await page.fill('[name=category]','花園')
+      await page.fill('[name=tags]','種子')
+      await page.selectOption('[name=priority]','高')
+      await click('儲存')
+      await see(title)
+    }
+    await page.locator('article').filter({hasText:'買盆'}).getByText('完成',{exact:true}).click()
+    await see('復原')
+    const tasks = async () => (await page.request.get(url+'/tasks')).json()
+    const before = await tasks()
+    assert.deepEqual(before.map(t=>[t.title,t.done,t.due_date]).sort(),[
+      ['買香草',false,'2028-02-29'],['買土',false,null],['買盆',true,null],['整理',false,null]
+    ].sort())
+    const titles = async () => (await page.locator('article b, article del').allTextContents()).sort()
+    await shortcut.click()
+    await see('顯示 2 / 4 件')
+    assert.deepEqual(await titles(),['買土','整理'].sort())
+    await page.fill('#query','買')
+    for (const [id,value] of Object.entries({group:'花園',tag:'種子',rank:'高',state:'true',due:'今天'})) {
+      await page.selectOption('#'+id,value)
+    }
+    await page.locator('#due').focus()
+    await page.keyboard.press('Tab')
+    assert(await shortcut.evaluate(button=>button===document.activeElement))
+    await page.keyboard.press('Enter')
+    await see('顯示 1 / 4 件')
+    assert.deepEqual(await titles(),['買土'])
+    const expected = {query:'買',group:'花園',tag:'種子',rank:'高',state:'false',due:'無日期'}
+    for (const [id,value] of Object.entries(expected)) assert.equal(await page.inputValue('#'+id),value)
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await shot('undated')
+    assert.deepEqual(await tasks(),before)
+    await click('清除篩選')
+    await see('顯示 4 / 4 件')
+    for (const id of Object.keys(expected)) assert.equal(await page.inputValue('#'+id),'')
+    assert.deepEqual(await titles(),['買香草','買土','買盆','整理'].sort())
+    const after = await tasks()
+    assert.deepEqual(after,before)
+    console.log(width,'快捷篩選、鍵盤、清除、API 不變',after)
+  } finally {
+    await stop()
+    await page.close()
+    fs.rmSync(dir,{recursive:true})
+  }
+}
+;(async()=>{
+  const browser = await chromium.launch()
+  try { for (const width of [1280,375]) await journey(browser,width) }
+  finally { await browser.close() }
+})()
