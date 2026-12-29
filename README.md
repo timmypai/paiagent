@@ -1,8 +1,8 @@
 # paiagent
 
-paiagent 3.0.0 用 Hermes 原生 Kanban 分派工作，用原版 pstack 選工程方法。目標是以最低總成本，把經不同模型供應商獨立實測的可用產品交到使用者手上。
+paiagent 3.7.0 用 Hermes 原生 Kanban 和原版 pstack 交付經非作者、不同角色與不同實際模型獨驗的版本。先[安裝或回復完整技能](docs/paiagent-3.7.0.md)，再用[產品驗法](.hermes/skills/verify-paiagent/SKILL.md)核對結果。
 
-[安裝公開精簡技能，試做一個離線時間換算器](docs/paiagent-3.0.0.md)。只想試產品，可以直接看[本機練習](docs/paiagent-3.0.0.md#本機練習)，不需要 GitHub 帳號。
+一次指定[交付終點](skills/kanban-pr-delivery/references/endpoints.md)：本機上版、GitHub 上版或正式發布。例如「本機與指定庫的 main 同步上版，不發 Tag」。只想試產品可直接看[離線時間換算器](docs/paiagent-3.0.0.md#本機練習)，不需要 GitHub 帳號。該頁安裝方式只適用舊版。
 
 - [接單與查重](skills/paiagent-intake/SKILL.md)由單一負責人使用。
 - [實作、獨驗與交付](skills/kanban-pr-delivery/SKILL.md)按角色使用。只有作者能寫入版本庫。
